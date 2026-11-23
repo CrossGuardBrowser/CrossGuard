@@ -21,70 +21,34 @@ void CanvasFpIng::fpPixel(unsigned char* mutablePixels,std::vector<blink::fp::Co
 
         std::size_t bufferSize = static_cast<std::size_t>(width) * height * bytesPerPixel;
 
-        int start=list[0].row % height;
-        int end = start;
+        // Noise positions must depend ONLY on the profile fingerprint and the
+        // canvas dimensions - never on the pixel content. The 2D canvas can
+        // switch raster backend mid-session (GPU -> CPU fallback after the
+        // second getImageData read, Blink.Canvas.GPUFallbackToCPU), and the
+        // two backends can disagree by +/-1 on anti-aliased edge pixels.
+        // The previous implementation scanned for "the Nth non-zero pixel" in
+        // a row, so a single flipped edge pixel moved every noise point to a
+        // different position and the two readbacks differed - scanners such as
+        // browserscan.net render and read the canvas twice and flag ANY
+        // difference as "artificially modified" (Canvas -5%), which only
+        // reproduced on machines whose canvas was GPU-accelerated.
         for (std::size_t i = 0; i < list.size(); ++i) {
             blink::fp::ColoredPoint coloredPoint = list[i];
 
-            int  zend = coloredPoint.row % height;
-            if(zend>start&&zend>=end){
-               end=zend;
-            }else if(zend<start&&start<end&&zend>end){
-               end=zend;
-            }else if(zend<start&&start>end){
-               end=zend;
+            int row = coloredPoint.row % height;
+            if (row < 0) {
+                row += height;
+            }
+            int column = coloredPoint.column % width;
+            if (column < 0) {
+                column += width;
             }
 
-            int index =coloredPoint.column%width;
-            int cloumnStart=0;
-            int cloumnEnd=width;
-            int cloumnStep=1;
-
-            if(index<0){
-                cloumnStart=width;
-                cloumnEnd=0;
-                cloumnStep=-1;
-                index=-index;
-            }
-
-            int  exist=-1;
-            int  endExist=-1;
-            while(true){
-
-
-                while (cloumnStart!=cloumnEnd)
-                {
-
-                    std::size_t pixelIndex= static_cast<std::size_t>(end) * width * bytesPerPixel + static_cast<std::size_t>(cloumnStart) * bytesPerPixel;
-                    if (pixelIndex + bytesPerPixel > bufferSize)
-                        break;
-                    for(int j=0;j<bytesPerPixel;j++){
-                        if(mutablePixels[pixelIndex+j]>0){
-                            exist++;
-                            endExist=cloumnStart;
-                            break;
-                        }
-                    }
-                    if(index==exist){
-                        break;
-                    }
-                    cloumnStart=cloumnStart+cloumnStep;
-                }
-
-                if(endExist!=-1){
-                    break;
-                }
-
-                end=(end+1)%height;
-                if (coloredPoint.column<0) {
-                    cloumnStart = width;
-                } else {
-                    cloumnStart = 0;
-                }
-                if(start==end){
-                    return;
-                }
-
+            std::size_t pixelIndex =
+                static_cast<std::size_t>(row) * width * bytesPerPixel +
+                static_cast<std::size_t>(column) * bytesPerPixel;
+            if (pixelIndex + bytesPerPixel > bufferSize) {
+                continue;
             }
 
             // Deterministic per-channel offsets taken from the profile
@@ -97,9 +61,6 @@ void CanvasFpIng::fpPixel(unsigned char* mutablePixels,std::vector<blink::fp::Co
                            coloredPoint.blue, coloredPoint.alpha};
             for (int j = 0; j < bytesPerPixel; j++)
             {
-                std::size_t pixelIndex= static_cast<std::size_t>(end) * width * bytesPerPixel + static_cast<std::size_t>(cloumnStart) * bytesPerPixel;
-                if (pixelIndex + j >= bufferSize)
-                    break;
                 int offset = (j < 4) ? rgba[j] : 0;
                 int pixel = mutablePixels[pixelIndex+j] + offset;
                 // Keep the channel in range while staying deterministic: if the
@@ -108,11 +69,6 @@ void CanvasFpIng::fpPixel(unsigned char* mutablePixels,std::vector<blink::fp::Co
                     pixel = mutablePixels[pixelIndex+j] - offset;
                 mutablePixels[pixelIndex+j]= static_cast<unsigned char>(pixel);
             }
-
-           end=(end+1)%height;
-           if(start==end){
-                return;
-           }
         }
 
 
