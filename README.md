@@ -10,7 +10,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Chromium-138.0.7204.50-blue" alt="Chromium Version">
-  <img src="https://img.shields.io/badge/Version-2.4.8-brightgreen" alt="Version">
+  <img src="https://img.shields.io/badge/Version-2.4.12-brightgreen" alt="Version">
   <img src="https://img.shields.io/badge/Platform-Windows-green" alt="Platform">
   <img src="https://img.shields.io/badge/License-GPL-orange" alt="License">
   <img src="https://img.shields.io/badge/MCP-AI%20Automation-purple" alt="MCP">
@@ -36,7 +36,7 @@
 - **代理支持** — HTTP / HTTPS / SOCKS4 / SOCKS5，支持用户名密码认证，一键检测出口 IP / 归属地
 
 ### 自动化
-- **🤖 MCP AI 自动化** — 内置 MCP 服务，让 AI（Claude / Cursor / 任意 MCP 客户端）远程「选环境 → 启动 → 控制浏览器」，13 个工具覆盖导航 / 执行脚本 / 截图 / Cookie / 标签页全流程
+- **🤖 MCP AI 自动化** — 内置 MCP 服务，让 AI（Claude / Cursor / 任意 MCP 客户端）远程「选环境 → 启动 → 控制浏览器」，36 个工具覆盖环境管理、页面接管（导航 / 点击 / 填表 / 提取 / 页面转 Markdown）、标签页、文档与文件生成全流程；不同环境上的调用并发执行，耗时工具不阻塞其它请求
 - **🤖 RPA 流程自动化** — 31 个动作的可视化流程编排器（参照影刀），支持 CSS / XPath 选择器、变量 `{{VAR}}`、条件 / 循环 / try-catch 子流程、定时调度、网络抓包转步骤
 
 ### 管理与协作
@@ -45,7 +45,7 @@
 - **Material-3 管理界面** — 全新 Tailwind + Material Design 3 风格 Web UI，本地构建、离线可用、零外部依赖
 - **常驻系统托盘** — 启动即驻留系统托盘，关闭主窗口最小化到托盘后台运行，右键托盘一键退出并关闭所有环境进程
 - **开机自启动** — 随 Windows 登录自动以后台服务模式运行（仅托盘，不弹窗口），本地管理服务 `127.0.0.1:18900` 重启后即刻可用；卸载时自动清除自启动项
-- **AI Agent** — 每个环境浏览器内置 AI Agent 侧边栏（工具栏图标，或菜单「更多工具 → AI Agent」打开）；**Agent 模式**下 LLM 经 function-calling 调用 **18 个工具**实际控制当前浏览器（截图 / 导航 / 点击 / 填表 / 提取数据 / 执行 JS / DOM 检查 / 滚动 / 按键等），截图可喂 vision 模型分析；支持配置多个 OpenAI 兼容模型（Kimi / GLM / DeepSeek / 通义 / OpenAI / Ollama），API Key 加密存储于本机、永不下发
+- **AI Agent** — 每个环境浏览器内置 AI Agent 侧边栏（工具栏图标，或菜单「更多工具 → AI Agent」打开）；**Agent 模式**下 LLM 经 function-calling 调用 **30 个工具**实际控制当前浏览器（截图 / 导航 / 点击 / 填表 / 提取数据 / 执行 JS / DOM 检查 / 滚动 / 按键等），截图可喂 vision 模型分析；支持配置多个 OpenAI 兼容模型（Kimi / GLM / DeepSeek / 通义 / OpenAI / Ollama），API Key 加密存储于本机、永不下发
 
 ## 截图
 
@@ -117,7 +117,20 @@ Python 启动器 (config)  ──AES 加密 JSON──▶  Chrome C++ 进程
 
 CrossGuard 内置 MCP（Model Context Protocol）服务，让 AI 客户端（Claude / Cursor / 任意 MCP Host）**远程控制各指纹环境浏览器**，实现端到端自动化。
 
-**13 个工具**：环境管理（`list_environments` / `launch_environment` / `close_environment` / `list_running`）+ 页面自动化（`navigate` / `evaluate_script` / `screenshot` / `get_cookies` / `set_cookies` / `list_tabs` / `new_tab` / `close_tab`）。
+**36 个工具**，与浏览器内置 AI Agent 共用同一套实现：
+
+| 分类 | 工具 |
+|------|------|
+| 环境管理 | `list_environments` / `get_environment` / `launch_environment` / `close_environment` / `list_running` |
+| 页面读取 | `page_text` / `page_markdown` / `inspect_dom` / `page_get_html` / `evaluate_script` / `screenshot` |
+| 页面操作 | `navigate` / `page_click` / `page_fill` / `page_select` / `page_hover` / `page_press_key` / `page_scroll` / `page_wait` / `page_extract` / `page_extract_table` |
+| 标签页 | `list_tabs` / `new_tab` / `activate_tab` / `close_tab` |
+| 文档与文件 | `save_screenshot_file` / `export_pdf` / `save_page` / `save_table` / `save_file` / `download_file` / `read_file` / `list_agent_files` / `delete_agent_file` |
+| Cookie | `get_cookies` / `set_cookies` |
+
+- `new_tab` / `activate_tab` 之后，所有页面操作（含 `navigate` / `evaluate_script` / `screenshot`）都作用于该标签页
+- `screenshot` 默认返回 JPEG（`format="png"` 无损）；环境窗口最小化、或目标不是当前标签页时页面不出帧，截图会卡住，服务会自动重试，必要时把该标签页调到前台
+- `get_environment` 不返回代理密码；`close_environment` 对已失去进程句柄的环境同样有效
 
 在 AI 客户端配置 `.mcp.json`：
 
@@ -221,8 +234,10 @@ CrossGuard/                 # Chromium 138 补丁文件 (覆盖到 chromium/src/
 
 CrossGuardLauncher/         # Python 启动器 (独立目录)
 ├── launcher.py             #   HTTP 服务 + Chrome 环境管理 + RPA 引擎调度
+├── cdp_driver.py           #   共享 CDP 客户端 (WebSocket 连接池)
+├── agent_tools.py          #   AI Agent / MCP 共享工具层 (28 个动作)
 ├── rpa_engine.py           #   RPA 流程执行引擎 (31 动作)
-├── crossguard_mcp.py       #   MCP 服务 (13 工具)
+├── crossguard_mcp.py       #   MCP 服务 (36 工具)
 ├── config.html             #   Web 管理界面 (Material-3 / Tailwind SPA)
 ├── web_assets/             #   前端资产源码 + Tailwind 构建
 │   ├── src/app.css         #     @apply 重定义组件样式
@@ -238,12 +253,15 @@ CrossGuardLauncher/         # Python 启动器 (独立目录)
 - [架构说明](../CrossGuardLauncher/docs/ARCHITECTURE.md)
 - [配置路径说明](../CrossGuardLauncher/docs/CONFIG.md)
 - [二次开发指南](../CrossGuardLauncher/docs/DEVELOPMENT.md)
+- [AI Agent 与 MCP 说明](../CrossGuardLauncher/docs/AGENT_PLAN.md)
 
 ## 安全与隐私
 
 - Chromium 138 补丁已通过三维度安全审计（**网络外传 / 后门执行 / 数据窃取**），结论：无病毒、无后门、无数据外传。
 - 指纹机制为「覆盖返回值 + 输出噪音」，**不收集真实设备数据**。
 - 启动器与浏览器间通信仅在 `127.0.0.1` 本机回环，指纹配置 AES 加密传递。
+- 本地管理服务（`127.0.0.1:18900`）只接受管理页自身的跨域请求，其它网页发起的请求一律拒绝（2.4.12 起）；代理密码加密存储，MCP 的 `get_environment` 不返回密码。
+- MCP 服务默认监听 `0.0.0.0` 并强制 Bearer Token 鉴权；**任何能连到端口并拿到 Token 的人都能控制你的浏览器环境**，Token 请妥善保管。
 - 完全开源（GPL），可自行审计与编译。
 
 ## 联系我们
