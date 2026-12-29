@@ -41,7 +41,7 @@
 启用代理后，CrossGuard **自动**根据出口 IP 匹配正确的时区、语言、地理位置、语音引擎——再也不用担心「美国 IP + 北京时区」这种低级破绽。配套 DNS 防泄露与 WebRTC 真实 IP 保护，代理链路滴水不漏。
 
 ### 3. 🤖 双引擎自动化：AI（MCP）+ 零代码 RPA
-- **MCP AI 自动化**：内置 MCP（Model Context Protocol）服务——**让 Claude、Cursor 等 AI 直接远程操控你的指纹浏览器**。13 个工具覆盖「选环境 → 启动 → 导航 → 执行 JS → 截图 → Cookie → 关闭」全流程。
+- **MCP AI 自动化**：内置 MCP（Model Context Protocol）服务——**让 Claude、Cursor 等 AI 直接远程操控你的指纹浏览器**。36 个工具覆盖「选环境 → 启动 → 导航 / 点击 / 填表 → 提取数据 / 页面转 Markdown → 生成文档与文件 → Cookie → 关闭」全流程。
 - **RPA 流程自动化**：31 个动作的可视化编排器（参照影刀），选环境 → 拖步骤 → 手动 / 定时运行。支持 CSS / XPath、变量 `{{VAR}}`、条件 / 循环 / try 子流程、网络抓包转步骤——**不懂代码也能搞定复杂自动化**。
 
 > 告诉 AI「打开环境 7，登录协作平台，截图待办」它就帮你做完；或用 RPA 把重复操作录成可定时复跑的流程。
@@ -79,11 +79,11 @@
 
 **环境管理**：Material-3 风格 Web UI · 一键创建/编辑/启动 · Cookie/LocalStorage 完全隔离 · Cookie 注入 · 出口 IP 一键检测
 
-**AI / RPA 自动化**：MCP 协议 · 13 个工具 · Bearer Token 鉴权 · 支持远程部署；RPA 31 动作可视化编排 · CSS/XPath · 变量与子流程 · 定时调度 · 抓包转步骤
+**AI / RPA 自动化**：MCP 协议 · 36 个工具 · Bearer Token 鉴权 · 支持远程部署；RPA 31 动作可视化编排 · CSS/XPath · 变量与子流程 · 定时调度 · 抓包转步骤
 
 **插件与云端**：本地 CRX / Chrome 商店 / Edge 商店安装扩展 · 每环境独立启用；独立后端 CrossGuardServer 多机同步（书签/历史推送拉取、完整环境快照）
 
-**工程质量**：Chromium 138 最新内核 · 各类重型 SPA 长时稳定 · BrowserScan ≈100% 真实 · 管理 UI 本地构建离线可用 · 安装包体积优化（≈170MB）
+**工程质量**：Chromium 138 最新内核 · 各类重型 SPA 长时稳定 · BrowserScan ≈100% 真实 · 管理 UI 本地构建离线可用 · 安装包体积优化（≈174MB）
 
 ---
 
@@ -124,5 +124,5 @@ python launcher.py   # 启动管理界面 + Chrome
 </p>
 
 <p align="center">
-  <sub>Chromium 138 · v2.3.16 · GPL · Made for privacy & automation</sub>
+  <sub>Chromium 138 · v2.4.13 · GPL · Made for privacy & automation</sub>
 </p>

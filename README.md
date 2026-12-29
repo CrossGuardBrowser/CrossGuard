@@ -36,13 +36,14 @@
 - **代理支持** — HTTP / HTTPS / SOCKS4 / SOCKS5，支持用户名密码认证，一键检测出口 IP / 归属地
 
 ### 自动化
-- **🤖 MCP AI 自动化** — 内置 MCP 服务，让 AI（Claude / Cursor / 任意 MCP 客户端）远程「选环境 → 启动 → 控制浏览器」，36 个工具覆盖环境管理、页面接管（导航 / 点击 / 填表 / 提取 / 页面转 Markdown）、标签页、文档与文件生成全流程；不同环境上的调用并发执行，耗时工具不阻塞其它请求
+- **🤖 MCP AI 自动化** — 内置 MCP 服务，让 AI（Claude / Cursor / 任意 MCP 客户端）远程「选环境 → 启动 → 控制浏览器」，36 个工具覆盖环境管理、页面接管（导航 / 点击 / 填表 / 提取 / 页面转 Markdown）、标签页、文档与文件生成全流程；启动环境后会等到环境就绪再返回，AI 可以直接接着操作页面；不同环境上的调用并发执行，耗时工具不阻塞其它请求
 - **🤖 RPA 流程自动化** — 31 个动作的可视化流程编排器（参照影刀），支持 CSS / XPath 选择器、变量 `{{VAR}}`、条件 / 循环 / try-catch 子流程、定时调度、网络抓包转步骤
 
 ### 管理与协作
 - **插件管理** — 本地 CRX / Chrome 应用商店 / Edge 应用商店三种安装方式，每个环境独立启用 / 禁用扩展
 - **云端同步** — 独立后端服务，多机同步环境（推送 / 拉取书签与浏览历史、上传完整环境快照）
 - **Material-3 管理界面** — 全新 Tailwind + Material Design 3 风格 Web UI，本地构建、离线可用、零外部依赖
+- **任务栏独立分组** — 每个环境的窗口在任务栏显示带编号的图标并各自成组，多个环境同时开着时一眼可辨
 - **常驻系统托盘** — 启动即驻留系统托盘，关闭主窗口最小化到托盘后台运行，右键托盘一键退出并关闭所有环境进程
 - **开机自启动** — 随 Windows 登录自动以后台服务模式运行（仅托盘，不弹窗口），本地管理服务 `127.0.0.1:18900` 重启后即刻可用；卸载时自动清除自启动项
 - **AI Agent** — 每个环境浏览器内置 AI Agent 侧边栏（工具栏图标，或菜单「更多工具 → AI Agent」打开）；**Agent 模式**下 LLM 经 function-calling 调用 **30 个工具**实际控制当前浏览器（截图 / 导航 / 点击 / 填表 / 提取数据 / 执行 JS / DOM 检查 / 滚动 / 按键等），截图可喂 vision 模型分析；支持配置多个 OpenAI 兼容模型（Kimi / GLM / DeepSeek / 通义 / OpenAI / Ollama），API Key 加密存储于本机、永不下发
@@ -131,6 +132,7 @@ CrossGuard 内置 MCP（Model Context Protocol）服务，让 AI 客户端（Cla
 - `new_tab` / `activate_tab` 之后，所有页面操作（含 `navigate` / `evaluate_script` / `screenshot`）都作用于该标签页
 - `screenshot` 默认返回 JPEG（`format="png"` 无损）；环境窗口最小化、或目标不是当前标签页时页面不出帧，截图会卡住，服务会自动重试，必要时把该标签页调到前台
 - `get_environment` 不返回代理密码；`close_environment` 对已失去进程句柄的环境同样有效
+- `launch_environment` 在环境就绪后才返回（环境首页已加载，约 3~5 秒），返回后可以紧接着 `navigate`；返回里的 `ready=false` 表示浏览器已启动但收尾超时，稍等几秒再操作
 
 在 AI 客户端配置 `.mcp.json`：
 
@@ -145,7 +147,7 @@ CrossGuard 内置 MCP（Model Context Protocol）服务，让 AI 客户端（Cla
 }
 ```
 
-Token 在管理界面「MCP 管理」一键生成 / 重置。典型流程：`list_environments → launch_environment(id) → navigate → evaluate_script → screenshot → close_environment`。
+Token 在管理界面「MCP 管理」一键生成 / 重置（Token 区分大小写；「重置」会重启服务，等新 Token 生效后才返回）。典型流程：`list_environments → launch_environment(id) → navigate → evaluate_script → screenshot → close_environment`。
 
 ## 🤖 RPA 流程自动化
 
